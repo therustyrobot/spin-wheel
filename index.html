@@ -109,13 +109,10 @@ function draw() {
     ctx.strokeStyle = "#000";
     ctx.stroke();
     ctx.save();
-    const mid = i * slice + slice / 2;
-    // keep text upright: flip names on the left half of the wheel
-    const flip = Math.cos(rotation + mid) < 0;
-    ctx.rotate(flip ? mid + Math.PI : mid);
-    const x = flip ? -(R - 45) : R - 45;
+    ctx.rotate(i * slice + slice / 2);
+    const x = R - 45;
     ctx.font = '900 92px "Arial Black", system-ui, sans-serif';
-    ctx.textAlign = flip ? "left" : "right";
+    ctx.textAlign = "right";
     ctx.textBaseline = "middle";
     ctx.lineJoin = "round";
     ctx.lineWidth = 16;
