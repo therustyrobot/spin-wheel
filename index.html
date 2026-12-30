@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spin the Wheel</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100dvh; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 1.5rem; padding: 1rem;
+    font-family: system-ui, sans-serif; background: #1b1d2b; color: #fff;
+    -webkit-tap-highlight-color: transparent;
+  }
+  h1 { margin: 0; font-size: clamp(1.6rem, 6vw, 2.5rem); }
+  .wrap { position: relative; width: min(90vw, 70dvh, 480px); aspect-ratio: 1; }
+  canvas { width: 100%; height: 100%; display: block; border-radius: 50%;
+           box-shadow: 0 0 0 6px #fff, 0 10px 40px #0008; }
+  .pointer {
+    position: absolute; top: -14px; left: 50%; transform: translateX(-50%);
+    border: 16px solid transparent; border-top: 30px solid #ffd43b; z-index: 1;
+    filter: drop-shadow(0 2px 2px #0008);
+  }
+  button {
+    font-size: 1.3rem; font-weight: 700; padding: .9rem 3rem; border: 0;
+    border-radius: 999px; background: #ffd43b; color: #1b1d2b; cursor: pointer;
+  }
+  button:disabled { opacity: .5; }
+  #result { min-height: 2.5em; font-size: clamp(1.3rem, 5vw, 2rem); font-weight: 700; text-align: center; }
+</style>
+</head>
+<body>
+  <h1>Spin the Wheel!</h1>
+  <div class="wrap">
+    <div class="pointer"></div>
+    <canvas id="wheel" width="800" height="800"></canvas>
+  </div>
+  <button id="spin">SPIN</button>
+  <div id="result" aria-live="polite"></div>
+
+<script>
+const names = ["Wayne", "Alison", "Doug", "Roger", "Aaron"];
+const colors = ["#ff6b6b", "#4dabf7", "#51cf66", "#cc5de8", "#ff922b"];
+const WINNER = "Aaron";
+
+const canvas = document.getElementById("wheel");
+const ctx = canvas.getContext("2d");
+const btn = document.getElementById("spin");
+const result = document.getElementById("result");
+const R = canvas.width / 2, slice = 2 * Math.PI / names.length;
+let rotation = 0;
+
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.save();
+  ctx.translate(R, R);
+  ctx.rotate(rotation);
+  names.forEach((name, i) => {
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.arc(0, 0, R, i * slice, (i + 1) * slice);
+    ctx.fillStyle = colors[i];
+    ctx.fill();
+    ctx.save();
+    ctx.rotate(i * slice + slice / 2);
+    ctx.fillStyle = "#fff";
+    ctx.font = "bold 56px system-ui, sans-serif";
+    ctx.textAlign = "right";
+    ctx.textBaseline = "middle";
+    ctx.fillText(name, R - 40, 0);
+    ctx.restore();
+  });
+  ctx.restore();
+}
+
+btn.onclick = () => {
+  btn.disabled = true;
+  result.textContent = "";
+  const start = rotation;
+  // random landing spot + 5–8 full turns
+  const end = start + (5 + Math.random() * 3) * 2 * Math.PI + Math.random() * 2 * Math.PI;
+  const duration = 5000, t0 = performance.now();
+  (function frame(now) {
+    const t = Math.min((now - t0) / duration, 1);
+    rotation = start + (end - start) * (1 - Math.pow(1 - t, 4)); // ease-out
+    draw();
+    if (t < 1) return requestAnimationFrame(frame);
+    rotation %= 2 * Math.PI;
+    result.textContent = `🎉 The winner is ${WINNER}! 🎉`;
+    btn.disabled = false;
+  })(t0);
+};
+
+draw();
+</script>
+</body>
+</html>
