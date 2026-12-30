@@ -3,29 +3,44 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Spin the Wheel</title>
+<title>Let fate decide!</title>
 <style>
   * { box-sizing: border-box; }
   body {
     margin: 0; min-height: 100dvh; display: flex; flex-direction: column;
     align-items: center; justify-content: center; gap: 1.5rem; padding: 1rem;
-    font-family: system-ui, sans-serif; background: #1b1d2b; color: #fff;
-    -webkit-tap-highlight-color: transparent;
+    font-family: "Arial Black", system-ui, sans-serif; font-weight: 900; color: #fff;
+    background: radial-gradient(circle at 50% 45%, #ff2d55 0, #7a0c2e 45%, #14060c 100%);
+    overflow-x: hidden; -webkit-tap-highlight-color: transparent;
   }
-  h1 { margin: 0; font-size: clamp(1.6rem, 6vw, 2.5rem); }
-  .wrap { position: relative; width: min(90vw, 70dvh, 480px); aspect-ratio: 1; }
-  canvas { width: 100%; height: 100%; display: block; border-radius: 50%;
-           box-shadow: 0 0 0 6px #fff, 0 10px 40px #0008; }
+  h1 {
+    margin: 0; text-align: center; text-transform: uppercase; line-height: 1;
+    font-size: clamp(2.2rem, 11vw, 4.5rem); color: #ffd43b; transform: rotate(-3deg);
+    text-shadow: 3px 3px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 0 8px 20px #000a;
+  }
+  .wrap { position: relative; width: min(92vw, 62dvh, 500px); aspect-ratio: 1; }
+  .wrap::before { /* glow ring */
+    content: ""; position: absolute; inset: -14px; border-radius: 50%;
+    background: repeating-conic-gradient(#ffd43b 0 6deg, #ff2d55 0 12deg);
+    box-shadow: 0 0 40px #ffd43b88;
+  }
+  canvas { position: relative; width: 100%; height: 100%; display: block; border-radius: 50%;
+           box-shadow: 0 0 0 6px #000; }
   .pointer {
-    position: absolute; top: -14px; left: 50%; transform: translateX(-50%);
-    border: 16px solid transparent; border-top: 30px solid #ffd43b; z-index: 1;
-    filter: drop-shadow(0 2px 2px #0008);
+    position: absolute; top: -30px; left: 50%; transform: translateX(-50%); z-index: 1;
+    border: 22px solid transparent; border-top: 44px solid #fff;
+    filter: drop-shadow(0 0 0 #000) drop-shadow(0 3px 3px #000);
   }
-  button {
-    font-size: 1.3rem; font-weight: 700; padding: .9rem 3rem; border: 0;
-    border-radius: 999px; background: #ffd43b; color: #1b1d2b; cursor: pointer;
+  button, #banner a {
+    font: inherit; text-transform: uppercase; cursor: pointer; border: 4px solid #000;
+    border-radius: 999px; box-shadow: 0 6px 0 #000, 0 10px 30px #000a;
   }
-  button:disabled { opacity: .5; }
+  #spin {
+    font-size: clamp(1.6rem, 8vw, 2.4rem); padding: .6rem 3.5rem;
+    background: #ffd43b; color: #000; animation: pulse .7s ease-in-out infinite alternate;
+  }
+  #spin:active { transform: translateY(4px); box-shadow: 0 2px 0 #000; }
+  #spin:disabled { animation: none; opacity: .6; }
   #banner {
     position: fixed; inset: 0; z-index: 10; display: none; flex-direction: column;
     align-items: center; justify-content: center; gap: 1.5rem; padding: 1rem; text-align: center;
@@ -33,37 +48,37 @@
   }
   #banner.show { display: flex; animation: pop .5s cubic-bezier(.2, 2, .4, 1); }
   #banner h2 {
-    margin: 0; padding: 1rem 1.5rem; border-radius: 1rem; background: #1b1d2bee;
-    font-size: clamp(2.5rem, 14vw, 7rem); line-height: 1; text-transform: uppercase;
+    margin: 0; padding: 1rem 1.5rem; border-radius: 1rem; background: #14060cee; border: 4px solid #000;
+    font-size: clamp(2.5rem, 14vw, 7rem); line-height: 1; text-transform: uppercase; color: #ffd43b;
     animation: pulse .6s ease-in-out infinite alternate;
   }
-  #banner h2 small { display: block; font-size: .35em; letter-spacing: .1em; }
+  #banner h2 small { display: block; font-size: .35em; letter-spacing: .1em; color: #fff; }
   #banner a {
-    font-size: clamp(1.5rem, 7vw, 2.5rem); font-weight: 900; padding: 1rem 2.5rem; border-radius: 999px;
-    background: #0070ba; color: #fff; text-decoration: none; box-shadow: 0 8px 30px #000a;
+    font-size: clamp(1.5rem, 7vw, 2.5rem); padding: 1rem 2.5rem;
+    background: #0070ba; color: #fff; text-decoration: none;
     animation: pulse .6s ease-in-out infinite alternate-reverse;
   }
-  #banner button { background: #fff; font-size: 1rem; padding: .6rem 1.5rem; }
+  #banner button { background: #fff; color: #000; font-size: 1rem; padding: .6rem 1.5rem; }
   @keyframes pop { from { transform: scale(0) rotate(-20deg); } }
   @keyframes pulse { to { transform: scale(1.08); } }
 </style>
 </head>
 <body>
-  <h1>Spin the Wheel!</h1>
+  <h1>Let fate decide!</h1>
   <div class="wrap">
     <div class="pointer"></div>
-    <canvas id="wheel" width="800" height="800"></canvas>
+    <canvas id="wheel" width="1000" height="1000"></canvas>
   </div>
-  <button id="spin">SPIN</button>
+  <button id="spin">Spin!</button>
   <div id="banner" role="alertdialog" aria-live="assertive">
     <h2><small>🎉 The winner is 🎉</small>AARON!</h2>
-    <a id="pay" href="https://paypal.me/aaronharlow" target="_blank" rel="noopener">💸 PAY UP 💸</a>
+    <a id="pay" href="https://www.paypal.me/harlw" target="_blank" rel="noopener">💸 PAY UP 💸</a>
     <button id="again">Spin again</button>
   </div>
 
 <script>
 const names = ["Wayne", "Alison", "Doug", "Roger", "Aaron"];
-const colors = ["#ff6b6b", "#4dabf7", "#51cf66", "#cc5de8", "#ff922b"];
+const colors = ["#e8112d", "#1c7ed6", "#2b8a3e", "#7048e8", "#f76707"];
 
 const canvas = document.getElementById("wheel");
 const ctx = canvas.getContext("2d");
@@ -82,18 +97,38 @@ function draw() {
     ctx.beginPath();
     ctx.moveTo(0, 0);
     ctx.arc(0, 0, R, i * slice, (i + 1) * slice);
+    ctx.closePath();
     ctx.fillStyle = colors[i];
     ctx.fill();
+    ctx.lineWidth = 8;
+    ctx.strokeStyle = "#000";
+    ctx.stroke();
     ctx.save();
-    ctx.rotate(i * slice + slice / 2);
-    ctx.fillStyle = "#fff";
-    ctx.font = "bold 56px system-ui, sans-serif";
-    ctx.textAlign = "right";
+    const mid = i * slice + slice / 2;
+    // keep text upright: flip names on the left half of the wheel
+    const flip = Math.cos(rotation + mid) < 0;
+    ctx.rotate(flip ? mid + Math.PI : mid);
+    const x = flip ? -(R - 45) : R - 45;
+    ctx.font = '900 92px "Arial Black", system-ui, sans-serif';
+    ctx.textAlign = flip ? "left" : "right";
     ctx.textBaseline = "middle";
-    ctx.fillText(name, R - 40, 0);
+    ctx.lineJoin = "round";
+    ctx.lineWidth = 16;
+    ctx.strokeStyle = "#000";
+    ctx.strokeText(name.toUpperCase(), x, 0, R - 170);
+    ctx.fillStyle = "#fff";
+    ctx.fillText(name.toUpperCase(), x, 0, R - 170);
     ctx.restore();
   });
   ctx.restore();
+  // hub
+  ctx.beginPath();
+  ctx.arc(R, R, 90, 0, 2 * Math.PI);
+  ctx.fillStyle = "#ffd43b";
+  ctx.fill();
+  ctx.lineWidth = 10;
+  ctx.strokeStyle = "#000";
+  ctx.stroke();
 }
 
 btn.onclick = () => {
