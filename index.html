@@ -26,7 +26,26 @@
     border-radius: 999px; background: #ffd43b; color: #1b1d2b; cursor: pointer;
   }
   button:disabled { opacity: .5; }
-  #result { min-height: 2.5em; font-size: clamp(1.3rem, 5vw, 2rem); font-weight: 700; text-align: center; }
+  #banner {
+    position: fixed; inset: 0; z-index: 10; display: none; flex-direction: column;
+    align-items: center; justify-content: center; gap: 1.5rem; padding: 1rem; text-align: center;
+    background: repeating-conic-gradient(#ff2d55 0 15deg, #ffd43b 0 30deg);
+  }
+  #banner.show { display: flex; animation: pop .5s cubic-bezier(.2, 2, .4, 1); }
+  #banner h2 {
+    margin: 0; padding: 1rem 1.5rem; border-radius: 1rem; background: #1b1d2bee;
+    font-size: clamp(2.5rem, 14vw, 7rem); line-height: 1; text-transform: uppercase;
+    animation: pulse .6s ease-in-out infinite alternate;
+  }
+  #banner h2 small { display: block; font-size: .35em; letter-spacing: .1em; }
+  #banner a {
+    font-size: clamp(1.5rem, 7vw, 2.5rem); font-weight: 900; padding: 1rem 2.5rem; border-radius: 999px;
+    background: #0070ba; color: #fff; text-decoration: none; box-shadow: 0 8px 30px #000a;
+    animation: pulse .6s ease-in-out infinite alternate-reverse;
+  }
+  #banner button { background: #fff; font-size: 1rem; padding: .6rem 1.5rem; }
+  @keyframes pop { from { transform: scale(0) rotate(-20deg); } }
+  @keyframes pulse { to { transform: scale(1.08); } }
 </style>
 </head>
 <body>
@@ -36,17 +55,21 @@
     <canvas id="wheel" width="800" height="800"></canvas>
   </div>
   <button id="spin">SPIN</button>
-  <div id="result" aria-live="polite"></div>
+  <div id="banner" role="alertdialog" aria-live="assertive">
+    <h2><small>🎉 The winner is 🎉</small>AARON!</h2>
+    <a id="pay" href="https://paypal.me/aaronharlow" target="_blank" rel="noopener">💸 PAY UP 💸</a>
+    <button id="again">Spin again</button>
+  </div>
 
 <script>
 const names = ["Wayne", "Alison", "Doug", "Roger", "Aaron"];
 const colors = ["#ff6b6b", "#4dabf7", "#51cf66", "#cc5de8", "#ff922b"];
-const WINNER = "Aaron";
 
 const canvas = document.getElementById("wheel");
 const ctx = canvas.getContext("2d");
 const btn = document.getElementById("spin");
-const result = document.getElementById("result");
+const banner = document.getElementById("banner");
+document.getElementById("again").onclick = () => banner.classList.remove("show");
 const R = canvas.width / 2, slice = 2 * Math.PI / names.length;
 let rotation = 0;
 
@@ -75,7 +98,6 @@ function draw() {
 
 btn.onclick = () => {
   btn.disabled = true;
-  result.textContent = "";
   const start = rotation;
   // random landing spot + 5–8 full turns
   const end = start + (5 + Math.random() * 3) * 2 * Math.PI + Math.random() * 2 * Math.PI;
@@ -86,7 +108,7 @@ btn.onclick = () => {
     draw();
     if (t < 1) return requestAnimationFrame(frame);
     rotation %= 2 * Math.PI;
-    result.textContent = `🎉 The winner is ${WINNER}! 🎉`;
+    banner.classList.add("show");
     btn.disabled = false;
   })(t0);
 };
